@@ -41,10 +41,12 @@ jobs:
           start() { adb shell am start -W -n "$pkg/com.mochyy.mochymusic.MainActivity"; }
           shot() {
             sleep "$2"
-            adb shell dumpsys window | grep -F mCurrentFocus | grep -F "$pkg"
+            adb shell dumpsys window | grep -F mCurrentFocus || true
             timeout 15 adb exec-out screencap -p > frames/$1.png
           }
-          sleep 4
+          sleep 6
+          start
+          shot welcome 13
           adb shell am force-stop "$pkg"
           adb shell run-as "$pkg" mkdir -p no_backup files/datastore
           adb shell run-as "$pkg" touch no_backup/setup_wizard_completed
@@ -83,35 +85,28 @@ jobs:
           shot player 5
           adb shell input swipe 375 1640 390 480 450
           shot full 4
+          adb shell am force-stop "$pkg"
+          start
+          sleep 9
+          adb shell input tap 740 1810
+          sleep 4
+          adb shell input tap 210 965
+          shot settings 4
+          adb shell input tap 160 1230
+          shot audio 4
           SCRIPT
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: 33
+          ram-size: 4096M
+          cores: 2
           arch: x86_64
           target: default
           profile: pixel_6
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -feature -Vulkan -noaudio -no-boot-anim -camera-back none
           script: bash capture.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: 13w-frames
           path: frames/*.png
-  save:
-    needs: capture
-    if: github.ref == 'refs/heads/docs/screens-13w' && github.repository == 'skrepka56/13w'
-    permissions:
-      contents: write
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: 13w-frames
-          path: assets/screenshots
-      - run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add assets/screenshots/*.png
-          git commit -m 'Capture 13w on Android 15 for README review'
-          git push origin HEAD:refs/heads/docs/screens-13w
