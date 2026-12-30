@@ -1,14 +1,14 @@
 <img src="assets/13w-cover.svg" width="100%" alt="13w — музыкальный плеер для Android 7.0 и новее">
 
 <p align="center">
-  <strong><a href="https://github.com/skrepka56/13w/actions/runs/52711528369#artifacts">↓ Скачать APK</a></strong>　 · 　<a href="https://github.com/skrepka56/13w/actions/workflows/build.yml">Все сборки</a>　 · 　<a href="https://github.com/skrepka56/13w/issues">Сообщить об ошибке</a>
+  <strong><a href="https://github.com/skrepka56/13w/releases/download/13w-10-beta/13w.apk">↓ Скачать APK</a></strong>　 · 　<a href="https://github.com/skrepka56/13w/actions/workflows/build.yml">Все сборки</a>　 · 　<a href="https://github.com/skrepka56/13w/issues">Сообщить об ошибке</a>
 </p>
 
 <p align="center">
-  <a href="docs/assets/img/app-turntable.webp"><img src="docs/assets/img/app-turntable.webp" width="30%" alt="Виниловая пластинка с обложкой альбома"></a>&nbsp; <a href="docs/assets/img/app-player.webp"><img src="docs/assets/img/app-player.webp" width="30%" alt="Плеер с крупной обложкой и управлением воспроизведением"></a>&nbsp; <a href="docs/assets/img/app-flagship.webp"><img src="docs/assets/img/app-flagship.webp" width="30%" alt="Полноэкранный плеер с фоном в цветах альбома"></a>
+  <a href="assets/screenshots/welcome.png"><img src="assets/screenshots/welcome.png" width="31%" alt="Приветствие 13w на Android 14"></a>&nbsp; <a href="assets/screenshots/library.png"><img src="assets/screenshots/library.png" width="31%" alt="Библиотека 13w с локальным треком"></a>&nbsp; <a href="assets/screenshots/playing.png"><img src="assets/screenshots/playing.png" width="31%" alt="Мини-плеер 13w во время воспроизведения"></a>
 </p>
 
-<p align="center"><em>Три стиля плеера — винил, классическая обложка и полноэкранный режим.</em></p>
+<p align="center"><em>Первый запуск · Библиотека · Мини-плеер с демотреком «Ночная орбита»</em></p>
 
 ## Музыка и звук
 
@@ -16,15 +16,15 @@
 
 **Слушайте без аккаунта.** Разрешите 13w доступ к музыке на телефоне. Добавляйте любимые треки в избранное и собирайте плейлисты даже без интернета.
 
-**Настройте звук под наушники.** В [аудиолаборатории](docs/assets/img/app-audiolab.webp) можно изменить баланс частот, а в [редакторе переходов](fastlane/metadata/android/en-US/images/phoneScreenshots/6.png) — нарисовать, как одна песня сменяет другую.
+**Настройте звук под наушники.** В аудиолаборатории можно изменить баланс частот, а в редакторе переходов — нарисовать, как одна песня сменяет другую.
 
 **Подключите онлайн-источники.** Установите модуль от разработчика, которому доверяете. От выбранного модуля зависит, где плеер ищет музыку и тексты.
 
 ## Установка на Android
 
-1. Войдите в GitHub и откройте [последние сборки 13w](https://github.com/skrepka56/13w/actions/workflows/build.yml). Выберите запуск с зелёной галочкой.
-2. Внизу страницы в разделе **Artifacts** нажмите **13w-universal**. Если срок хранения архива истёк, выберите более свежую сборку.
-3. Распакуйте ZIP на телефоне и откройте `13w.apk`. Одна сборка подходит для ARM и x86, включая 64-битные устройства.
+1. [Скачайте 13w.apk](https://github.com/skrepka56/13w/releases/download/13w-10-beta/13w.apk) на телефон. Вход в GitHub не требуется.
+2. Откройте APK и подтвердите установку. Если Android запросит разрешение, дайте его только приложению, из которого открыли файл.
+3. Запустите 13w и разрешите доступ к музыке на устройстве.
 
 > **Перед обновлением** сохраните резервную копию библиотеки и настроек. Подписи тестовых APK могут отличаться. В этом случае Android не позволит установить новую версию поверх старой.
 
