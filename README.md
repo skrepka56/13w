@@ -1,43 +1,32 @@
-<p align="center">
-  <img src="app/src/main/res/drawable-nodpi/module_store_welcome.webp" width="100%" alt="Маскот 13w с коробкой модулей на фоне звуковых волн">
-</p>
-
-<h1 align="center">13w</h1>
-<p align="center"><strong>Музыкальный плеер для Android</strong><br>
-Слушайте музыку с телефона без аккаунта, меняйте оформление плеера и настраивайте переходы между треками.</p>
+<img src="assets/13w-cover.svg" width="100%" alt="13w — музыкальный плеер для Android 7.0 и новее">
 
 <p align="center">
-  <a href="https://github.com/skrepka56/13w/actions/workflows/build.yml"><img alt="Сборки APK" src="https://img.shields.io/badge/Сборки_APK-7655D9?style=for-the-badge&logo=android&logoColor=white"></a>
-  <img alt="Android 7.0 и новее" src="https://img.shields.io/badge/Android-7.0%2B-70E3C0?style=for-the-badge&labelColor=202338">
-  <a href="LICENSE"><img alt="Лицензия GPL v3" src="https://img.shields.io/badge/License-GPL_v3-92B7FF?style=for-the-badge&labelColor=202338"></a>
+  <strong><a href="https://github.com/skrepka56/13w/actions/runs/52711528369#artifacts">↓ Скачать APK</a></strong>　 · 　<a href="https://github.com/skrepka56/13w/actions/workflows/build.yml">Все сборки</a>　 · 　<a href="https://github.com/skrepka56/13w/issues">Сообщить об ошибке</a>
 </p>
-
-## Внутри плеера
 
 <p align="center">
-  <a href="fastlane/metadata/android/en-US/images/phoneScreenshots/11.png"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/11.png" alt="Выбор стиля плеера" width="24%"></a>
-  <a href="fastlane/metadata/android/en-US/images/phoneScreenshots/7.png"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/7.png" alt="Избранные треки" width="24%"></a>
-  <a href="fastlane/metadata/android/en-US/images/phoneScreenshots/9.png"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/9.png" alt="Аудиолаборатория" width="24%"></a>
-  <a href="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" alt="Редактор переходов" width="24%"></a>
+  <a href="docs/assets/img/app-turntable.webp"><img src="docs/assets/img/app-turntable.webp" width="30%" alt="Виниловая пластинка с обложкой альбома"></a>&nbsp; <a href="docs/assets/img/app-player.webp"><img src="docs/assets/img/app-player.webp" width="30%" alt="Плеер с крупной обложкой и управлением воспроизведением"></a>&nbsp; <a href="docs/assets/img/app-flagship.webp"><img src="docs/assets/img/app-flagship.webp" width="30%" alt="Полноэкранный плеер с фоном в цветах альбома"></a>
 </p>
 
-- **Оформление.** Выберите стиль экрана воспроизведения и посмотрите, как он выглядит с обложкой текущего трека.
-- **Библиотека.** Отмечайте любимые песни сердечком и собирайте их в плейлисты.
-- **Аудиолаборатория.** Настройте эквалайзер под свои наушники и добавьте звуковые эффекты.
-- **Переходы.** Задайте на графике, как затихает один трек и набирает громкость следующий.
+<p align="center"><em>Три стиля плеера — винил, классическая обложка и полноэкранный режим.</em></p>
 
-## Установка
+## Музыка и звук
 
-<img align="right" width="18%" src="app/src/main/res/drawable-nodpi/ic_launcher_anime.webp" alt="Маскот 13w в наушниках">
+<img align="right" width="19%" src="app/src/main/res/drawable-nodpi/ic_launcher_anime.webp" alt="Маскот 13w в наушниках">
 
-1. Войдите в GitHub и откройте [сборки 13w Android](https://github.com/skrepka56/13w/actions/workflows/build.yml).
-2. Выберите запуск с зелёной галочкой. В разделе **Artifacts** скачайте **13w-universal**.
-3. Распакуйте ZIP, установите `13w.apk` и разрешите доступ к музыке на устройстве.
+**Слушайте без аккаунта.** Разрешите 13w доступ к музыке на телефоне. Добавляйте любимые треки в избранное и собирайте плейлисты даже без интернета.
 
-Для локальной музыки этого достаточно. Чтобы добавить онлайн-источник, откройте **Модули** и установите совместимый пакет от разработчика, которому доверяете.
+**Настройте звук под наушники.** В [аудиолаборатории](docs/assets/img/app-audiolab.webp) можно изменить баланс частот, а в [редакторе переходов](fastlane/metadata/android/en-US/images/phoneScreenshots/6.png) — нарисовать, как одна песня сменяет другую.
 
-> [!IMPORTANT]
-> В Actions доступны тестовые сборки. Перед обновлением сохраните резервную копию библиотеки и настроек. Если подпись APK изменилась, Android не позволит установить его поверх старой версии.
+**Подключите онлайн-источники.** Установите модуль от разработчика, которому доверяете. От выбранного модуля зависит, где плеер ищет музыку и тексты.
+
+## Установка на Android
+
+1. Войдите в GitHub и откройте [последние сборки 13w](https://github.com/skrepka56/13w/actions/workflows/build.yml). Выберите запуск с зелёной галочкой.
+2. Внизу страницы в разделе **Artifacts** нажмите **13w-universal**. Если срок хранения архива истёк, выберите более свежую сборку.
+3. Распакуйте ZIP на телефоне и откройте `13w.apk`. Одна сборка подходит для ARM и x86, включая 64-битные устройства.
+
+> **Перед обновлением** сохраните резервную копию библиотеки и настроек. Подписи тестовых APK могут отличаться. В этом случае Android не позволит установить новую версию поверх старой.
 
 <details>
 <summary><strong>Сборка из исходников</strong></summary>
@@ -52,11 +41,11 @@
 
 </details>
 
-<img align="right" width="72" src="assets/icon.png" alt="Логотип 13w">
-
 ## О проекте
 
-13w основан на [Mochy Music](https://github.com/realidkroo/Mochy-Music) от realidkroo и участников проекта. В этой версии изменены оформление, экраны приветствия и профиль. Лицензия — [GNU GPL v3](LICENSE). Изменения от 30 декабря 2026 года.
+<img align="right" width="64" src="assets/icon.png" alt="Значок 13w">
+
+13w основан на [Mochy Music](https://github.com/realidkroo/Mochy-Music) от realidkroo и участников проекта. В версии от 30 декабря 2026 года обновлены оформление, экраны приветствия и профиль. Проект распространяется под лицензией [GNU GPL v3](LICENSE).
 
 <details>
 <summary>Проекты, библиотеки и авторы</summary>
