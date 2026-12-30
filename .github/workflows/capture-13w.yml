@@ -19,6 +19,10 @@ jobs:
           echo '09e99d098b7c19dabe39a598c113088e0eef02c85f30e0db0d5fe5ce7084e32d  13w.apk' | sha256sum -c -
           sudo chmod 666 /dev/kvm
           mkdir frames
+          sudo apt-get update -qq || true
+          sudo apt-get install -y -qq ffmpeg
+          curl -fsSL https://raw.githubusercontent.com/skrepka56/13w/10eb9bb940713b647113cff932b9b1792711c569/assets/icon.png > icon.png
+          ffmpeg -loglevel error -f lavfi -i anullsrc=r=44100:cl=stereo -i icon.png -t 192 -map 0:a -map 1:v -c:v copy -disposition:v attached_pic -id3v2_version 3 -metadata title="Ночная орбита" -metadata artist="13w" -metadata album="Демо" -b:a 64k Orbit.mp3
           cat > capture.sh <<'SCRIPT'
           set -e
           pkg=com.slavtim998.w13.debug
@@ -40,8 +44,7 @@ jobs:
             adb shell dumpsys window | grep -F mCurrentFocus | grep -F "$pkg"
             timeout 15 adb exec-out screencap -p > frames/$1.png
           }
-          start
-          shot welcome 15
+          sleep 4
           adb shell am force-stop "$pkg"
           adb shell run-as "$pkg" mkdir -p no_backup files/datastore
           adb shell run-as "$pkg" touch no_backup/setup_wizard_completed
@@ -53,13 +56,33 @@ jobs:
           PY
           adb shell -T "run-as $pkg sh -c 'cat > files/datastore/settings.preferences_pb'" < prefs
           start
-          shot home 12
+          sleep 12
+          adb push Orbit.mp3 /sdcard/Music/
+          adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Music/Orbit.mp3
+          sleep 4
+          row=$(adb shell content query --uri content://media/external/audio/media --projection _id:_display_name |grep Orbit |head -1 |sed -E 's/.*_id=([0-9]+).*/\1/')
+          test -n "$row"
+          adb shell am start -a android.intent.action.SEND -t audio/mpeg --eu android.intent.extra.STREAM content://media/external/audio/media/$row -n "$pkg/com.mochyy.mochymusic.MainActivity"
+          sleep 6
           adb shell input tap 450 1810
-          shot library 4
-          adb shell input tap 740 1810
-          shot profile 4
-          adb shell input tap 210 965
-          shot settings 5
+          shot collection 4
+          adb shell input tap 160 1120
+          shot tracks 4
+          adb shell uiautomator dump /sdcard/tree.xml
+          adb pull /sdcard/tree.xml tree.xml
+          python3 - <<'PY'
+          import subprocess, re, xml.etree.ElementTree as ET
+          for n in ET.parse('tree.xml').iter('node'):
+              if 'орбита' in n.get('text','').lower():
+                  x,y,r,b=map(int,re.findall(r'\d+',n.get('bounds')))
+                  subprocess.run(['adb','shell','input','tap',str((x+r)//2),str((y+b)//2)],check=True)
+                  break
+          PY
+          shot playing 7
+          adb shell input tap 280 1610
+          shot player 5
+          adb shell input swipe 375 1640 390 480 450
+          shot full 4
           SCRIPT
       - uses: reactivecircus/android-emulator-runner@v2
         with:
