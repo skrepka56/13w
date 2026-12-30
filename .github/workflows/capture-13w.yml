@@ -41,12 +41,13 @@ jobs:
           start() { adb shell am start -W -n "$pkg/com.mochyy.mochymusic.MainActivity"; }
           shot() {
             sleep "$2"
-            adb shell dumpsys window | grep -F mCurrentFocus || true
-            timeout 15 adb exec-out screencap -p > frames/$1.png
+
+            timeout 18 adb shell screencap -p /sdcard/$1.png
+            adb pull /sdcard/$1.png frames/
           }
           sleep 6
           start
-          shot welcome 13
+          shot welcome 10
           adb shell am force-stop "$pkg"
           adb shell run-as "$pkg" mkdir -p no_backup files/datastore
           adb shell run-as "$pkg" touch no_backup/setup_wizard_completed
@@ -67,9 +68,9 @@ jobs:
           adb shell am start -a android.intent.action.SEND -t audio/mpeg --eu android.intent.extra.STREAM content://media/external/audio/media/$row -n "$pkg/com.mochyy.mochymusic.MainActivity"
           sleep 6
           adb shell input tap 450 1810
-          shot collection 4
+          sleep 4
           adb shell input tap 160 1120
-          shot tracks 4
+          sleep 4
           adb shell uiautomator dump /sdcard/tree.xml
           adb pull /sdcard/tree.xml tree.xml
           python3 - <<'PY'
@@ -80,24 +81,24 @@ jobs:
                   subprocess.run(['adb','shell','input','tap',str((x+r)//2),str((y+b)//2)],check=True)
                   break
           PY
-          shot playing 7
+          sleep 6
           adb shell input tap 280 1610
           shot player 5
-          adb shell input swipe 375 1640 390 480 450
-          shot full 4
+
           adb shell am force-stop "$pkg"
           start
           sleep 9
           adb shell input tap 740 1810
           sleep 4
           adb shell input tap 210 965
-          shot settings 4
+          shot settings 5
           adb shell input tap 160 1230
           shot audio 4
           SCRIPT
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 33
+          api-level: 35
+          emulator-build: 12414864
           ram-size: 4096M
           cores: 2
           arch: x86_64
