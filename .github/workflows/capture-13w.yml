@@ -1,64 +1,58 @@
-name: Capture 13w Android screens
+name: Publish reviewed 13w screenshots
 on:
   push:
-    paths: ['.github/workflows/capture-13w.yml']
+    branches: [docs/screens-13w]
+    paths: [.github/workflows/capture-13w.yml]
 permissions:
-  contents: read
+  contents: write
   actions: read
 jobs:
-  capture:
-    strategy:
-      fail-fast: false
-      matrix:
-        api: [34, 35]
+  gallery:
+    if: github.repository == 'skrepka56/13w' && github.run_attempt == 1
     runs-on: ubuntu-latest
-    timeout-minutes: 12
     steps:
-      - name: Verify APK from the published build
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Verify selected screenshots
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api repos/skrepka56/13w/actions/artifacts/18226125098/zip > apk.zip
-          unzip -jo apk.zip '*.apk'
-          echo '09e99d098b7c19dabe39a598c113088e0eef02c85f30e0db0d5fe5ce7084e32d  13w.apk' | sha256sum -c -
-          sudo chmod 666 /dev/kvm
-          mkdir frames
-          cat > capture.sh <<'SCRIPT'
-          set -e
-          pkg=com.slavtim998.w13.debug
-          adb shell wm size 720x1560
-          adb shell wm density 288
-          adb shell settings put system screen_off_timeout 1200000
-          adb shell cmd uimode night yes
-          adb shell settings put global window_animation_scale 0
-          adb shell settings put global transition_animation_scale 0
-          adb shell settings put global animator_duration_scale 0
-          adb install -g 13w.apk
-          adb shell cmd locale set-app-locales "$pkg" --user 0 --locales ru-RU
-          adb shell settings put global sysui_demo_allowed 1
-          adb shell am broadcast -a com.android.systemui.demo -e command enter
-          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1313
-          start() { adb shell am start -W -n "$pkg/com.mochyy.mochymusic.MainActivity"; }
-          shot() {
-            sleep "$2"
+          set -eu
+          test "$(git rev-parse HEAD)" = 2c3b8014c0d9ddad80a2a7f7514a1d091d453de5
+          mkdir -p assets/screenshots
+          gh run download 52727723877 -n 13w-frames-34 -D "$RUNNER_TEMP/run52727723877"
+          gh run download 52726149838 -n 13w-frames -D "$RUNNER_TEMP/run52726149838"
+          cp "$RUNNER_TEMP/run52727723877/welcome.png" assets/screenshots/welcome.png
+          echo '78580d6e8a7bca5b8b52dfa24b5470c1b81176bc1de47dc699643200fdb4403e  assets/screenshots/welcome.png' | sha256sum -c -
+          cp "$RUNNER_TEMP/run52726149838/collection.png" assets/screenshots/library.png
+          echo '2a22ba17fc9461d60b12f23c9597f7947e1e5743d35927409ed688923cc26e3c  assets/screenshots/library.png' | sha256sum -c -
+          cp "$RUNNER_TEMP/run52726149838/playing.png" assets/screenshots/playing.png
+          echo '986a53ca9f6f8935298b3453cdfba2db9a5f17d9c40743de2af3a62f4b8b96aa  assets/screenshots/playing.png' | sha256sum -c -
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path('README.md')
+          md = path.read_text()
+          pics = [["welcome","Приветствие 13w на Android 14"],["library","Библиотека 13w с локальным треком"],["playing","Мини-плеер 13w во время воспроизведения"]]
+          row = '&nbsp; '.join(f'<a href="assets/screenshots/{name}.png"><img src="assets/screenshots/{name}.png" width="31%" alt="{alt}"></a>' for name, alt in pics)
+          md = md[:md.index('  <a href="docs')] + '  ' + row + '\n</p>\n\n<p align="center"><em>Первый запуск · Библиотека · Мини-плеер с демотреком «Ночная орбита»</em></p>\n\n' + md[md.index('## Музыка'):]
+          md = md.replace('[аудиолаборатории](docs/assets/img/app-audiolab.webp)', 'аудиолаборатории').replace('[редакторе переходов](fastlane/metadata/android/en-US/images/phoneScreenshots/6.png)', 'редакторе переходов')
+          assert 'docs/assets/img' not in md and 'phoneScreenshots' not in md
+          md = md.replace('https://github.com/skrepka56/13w/actions/runs/52711528369#artifacts', 'https://github.com/skrepka56/13w/releases/download/13w-10-beta/13w.apk')
+          md = md[:md.index('1. Войдите в GitHub')] + '''1. [Скачайте 13w.apk](https://github.com/skrepka56/13w/releases/download/13w-10-beta/13w.apk) на телефон. Вход в GitHub не требуется.
+          2. Откройте APK и подтвердите установку. Если Android запросит разрешение, дайте его только приложению, из которого открыли файл.
+          3. Запустите 13w и разрешите доступ к музыке на устройстве.
 
-            timeout 36 adb exec-out screencap -p > frames/$1.png
-          }
-          start
-          shot welcome 12
-          adb shell input tap 360 1380
-          shot terms 4
-          SCRIPT
-      - uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: ${{ matrix.api }}
-          arch: x86_64
-          target: default
-          profile: pixel_6
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
-          script: bash capture.sh
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: 13w-frames-${{ matrix.api }}
-          path: frames/*.png
+          ''' + md[md.index('> **Перед обновлением**'):]
+          path.write_text(md)
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add README.md assets/screenshots/*.png
+          git diff --cached --check
+          git commit -m 'Replace inherited screenshots with real Android captures of 13w'
+          gh api repos/skrepka56/13w/actions/artifacts/18226125098/zip > "$RUNNER_TEMP/apk.zip"
+          unzip -jo "$RUNNER_TEMP/apk.zip" '*.apk' -d "$RUNNER_TEMP"
+          (cd "$RUNNER_TEMP" && echo '09e99d098b7c19dabe39a598c113088e0eef02c85f30e0db0d5fe5ce7084e32d  13w.apk' | sha256sum -c - && sha256sum 13w.apk > SHA256SUMS.txt)
+          gh release create 13w-10-beta "$RUNNER_TEMP/13w.apk" "$RUNNER_TEMP/SHA256SUMS.txt" --target 10eb9bb940713b647113cff932b9b1792711c569 --prerelease --title '13w · 10 Beta' --notes 'Тестовая сборка для Android 7.0 и новее. Скачайте 13w.apk в разделе Assets. APK подписан отладочным ключом. Перед обновлением сохраните резервную копию библиотеки. Если подпись предыдущей версии отличается, Android отклонит обновление. Основано на Mochy Music от realidkroo и участников проекта (GPL-3.0).'
+          git push origin HEAD:refs/heads/main
