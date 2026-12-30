@@ -1,0 +1,94 @@
+name: Capture 13w Android screens
+on:
+  push:
+    paths: ['.github/workflows/capture-13w.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Verify APK from the published build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/skrepka56/13w/actions/artifacts/18226125098/zip > apk.zip
+          unzip -jo apk.zip '*.apk'
+          echo '09e99d098b7c19dabe39a598c113088e0eef02c85f30e0db0d5fe5ce7084e32d  13w.apk' | sha256sum -c -
+          sudo chmod 666 /dev/kvm
+          mkdir frames
+          cat > capture.sh <<'SCRIPT'
+          set -e
+          pkg=com.slavtim998.w13.debug
+          adb shell wm size 900x1950
+          adb shell wm density 360
+          adb shell settings put system screen_off_timeout 1200000
+          adb shell cmd uimode night yes
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global animator_duration_scale 0
+          adb install -g 13w.apk
+          adb shell cmd locale set-app-locales "$pkg" --user 0 --locales ru-RU
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1313
+          start() { adb shell am start -W -n "$pkg/com.mochyy.mochymusic.MainActivity"; }
+          shot() {
+            sleep "$2"
+            adb shell dumpsys window | grep -F mCurrentFocus | grep -F "$pkg"
+            timeout 15 adb exec-out screencap -p > frames/$1.png
+          }
+          start
+          shot welcome 15
+          adb shell am force-stop "$pkg"
+          adb shell run-as "$pkg" mkdir -p no_backup files/datastore
+          adb shell run-as "$pkg" touch no_backup/setup_wizard_completed
+          python3 - <<'PY' > prefs
+          import sys
+          for k in [b'setupCompleted',b'modulePackPrompted']:
+              sys.stdout.buffer.write(bytes([10,len(k)+6,10,len(k)])+k+bytes([18,2,8,1]))
+          sys.stdout.buffer.write(bytes.fromhex('0a110a08757365726e616d6512052a03313377'))
+          PY
+          adb shell -T "run-as $pkg sh -c 'cat > files/datastore/settings.preferences_pb'" < prefs
+          start
+          shot home 12
+          adb shell input tap 450 1810
+          shot library 4
+          adb shell input tap 740 1810
+          shot profile 4
+          adb shell input tap 210 965
+          shot settings 5
+          SCRIPT
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: default
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: bash capture.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: 13w-frames
+          path: frames/*.png
+  save:
+    needs: capture
+    if: github.ref == 'refs/heads/docs/screens-13w' && github.repository == 'skrepka56/13w'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: 13w-frames
+          path: assets/screenshots
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/screenshots/*.png
+          git commit -m 'Capture 13w on Android 15 for README review'
+          git push origin HEAD:refs/heads/docs/screens-13w
